@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kelola Anggota - Admin</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+      crossorigin="anonymous"
+    />
+    <link rel="stylesheet" href="./css/admin.css" />
+  </head>
+
+  <body>
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="logo">Admin Perpustakaan Politeknik Negeri Medan</div>
+        <nav>
+          <ul>
+            <li><a href="./dashboard.html">Dashboard</a></li>
+            <li><a href="./books.html">Kelola Buku</a></li>
+            <li><a class="active" href="./members.html">Kelola Anggota</a></li>
+            <li><a href="./loans.html">Kelola Peminjaman</a></li>
+            <li><a href="./returns.html">Kelola Pengembalian</a></li>
+            <li><a href="./reports.html">Laporan</a></li>
+            <li><a href="./login-requests.html">Ajuan Pengunjung</a></li>
+            <li><a href="../admin/login.html">Logout</a></li>
+          </ul>
+        </nav>
+      </aside>
+
+      <main class="main">
+        <div class="topbar">
+          <div>
+            <h1>Kelola Anggota</h1>
+            <p class="label">Daftar anggota perpustakaan</p>
+          </div>
+
+          <!-- Button Tambah -->
+          <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalTambah">
+            + Tambah Anggota
+          </button>
+        </div>
+
+        <div id="statusMessage" class="alert alert-success" role="alert" style="display: none; margin-bottom: 24px;"></div>
+
+        <section class="card table-card">
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>Nama</th>
+                  <th>Username</th>
+                  <th>Role</th>
+                  <th>Bergabung</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="membersTableBody">
+                <tr>
+                  <td colspan="5" class="text-center p-4">Memuat data...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!--  MODAL FORM TAMBAH ANGGOTA  -->
+    <div class="modal fade" id="modalTambah" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Tambah Anggota</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+
+          <form action="insert-anggota.php" method="POST">
+            <div class="modal-body">
+              <div class="mb-3">
+                <label class="form-label">Nama Lengkap</label>
+                <input type="text" name="nama" class="form-control" required placeholder="contoh: Budi Santoso" />
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Username</label>
+                <input type="text" name="username" class="form-control" required placeholder="username unik" />
+                <small class="text-muted">Username harus unik dan tidak boleh sama dengan yang sudah ada.</small>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Password</label>
+                <input type="password" name="password" class="form-control" required placeholder="minimal 6 karakter" minlength="6" />
+              </div>
+            </div>
+
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+              <button type="submit" class="btn btn-primary">Simpan</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!--  MODAL FORM EDIT ANGGOTA  -->
+    <div class="modal fade" id="modalEdit" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Edit Anggota</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+
+          <form id="formEdit" onsubmit="updateMember(event)">
+            <div class="modal-body">
+              <input type="hidden" id="editId" name="id" />
+              
+              <div class="mb-3">
+                <label class="form-label">Nama Lengkap</label>
+                <input type="text" id="editNama" name="nama" class="form-control" required placeholder="contoh: Budi Santoso" />
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Username</label>
+                <input type="text" id="editUsername" name="username" class="form-control" required placeholder="username unik" />
+                <small class="text-muted">Username harus unik dan tidak boleh sama dengan yang sudah ada.</small>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Password Baru</label>
+                <input type="password" id="editPassword" name="password" class="form-control" placeholder="Kosongkan jika tidak ingin mengubah password" />
+                <small class="text-muted">Biarkan kosong jika tidak ingin mengubah password.</small>
+              </div>
+            </div>
+
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+              <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+      crossorigin="anonymous"
+    ></script>
+    <script>
+      (function () {
+        // Check status message from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('status') === 'success') {
+          const statusEl = document.getElementById('statusMessage');
+          statusEl.textContent = 'Anggota berhasil ditambahkan.';
+          statusEl.style.display = 'block';
+          setTimeout(() => {
+            statusEl.style.display = 'none';
+          }, 5000);
+        }
+
+
+        function escapeHtml(text) {
+          const div = document.createElement('div');
+          div.textContent = text;
+          return div.innerHTML;
+        }
+
+        // Fungsi untuk attach event listeners
+        function attachEventListeners() {
+          // Edit buttons
+          document.querySelectorAll('[data-edit-id]').forEach(btn => {
+            btn.addEventListener('click', function() {
+              const id = this.getAttribute('data-edit-id');
+              const nama = this.getAttribute('data-edit-nama');
+              const username = this.getAttribute('data-edit-username');
+              editMember(id, nama, username);
+            });
+          });
+          
+          // Delete buttons
+          document.querySelectorAll('[data-delete-id]').forEach(btn => {
+            btn.addEventListener('click', function() {
+              const id = parseInt(this.getAttribute('data-delete-id'), 10);
+              const nama = this.getAttribute('data-delete-nama');
+              deleteMember(id, nama);
+            });
+          });
+        }
+
+        // Fungsi untuk edit anggota
+        function editMember(id, nama, username) {
+          // Decode HTML entities
+          const namaDecoded = nama.replace(/&#39;/g, "'").replace(/&quot;/g, '"');
+          const usernameDecoded = username.replace(/&#39;/g, "'").replace(/&quot;/g, '"');
+          
+          document.getElementById('editId').value = id;
+          document.getElementById('editNama').value = namaDecoded;
+          document.getElementById('editUsername').value = usernameDecoded;
+          document.getElementById('editPassword').value = '';
+        }
+        
+        window.editMember = editMember;
+
+        // Fungsi untuk update anggota
+        window.updateMember = function(event) {
+          event.preventDefault();
+          
+          const form = event.target;
+          const formData = new FormData(form);
+          
+          const submitBtn = form.querySelector('button[type="submit"]');
+          const originalText = submitBtn.textContent;
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Menyimpan...';
+
+          fetch('./members-update.php', {
+            method: 'POST',
+            body: formData
+          })
+            .then(response => response.json())
+            .then(data => {
+              if (data.success) {
+                showStatusMessage(data.message, 'success');
+                // Tutup modal
+                const modal = bootstrap.Modal.getInstance(document.getElementById('modalEdit'));
+                modal.hide();
+                // Reload data
+                loadMembers();
+              } else {
+                showStatusMessage(data.message, 'danger');
+                submitBtn.disabled = false;
+                submitBtn.textContent = originalText;
+              }
+            })
+            .catch(error => {
+              console.error('Error:', error);
+              showStatusMessage('Terjadi kesalahan saat memperbarui data.', 'danger');
+              submitBtn.disabled = false;
+              submitBtn.textContent = originalText;
+            });
+        };
+
+        // Fungsi untuk hapus anggota
+        function deleteMember(id, nama) {
+          // Decode HTML entities
+          const namaDecoded = nama.replace(/&#39;/g, "'").replace(/&quot;/g, '"');
+          
+          if (!confirm(`Apakah Anda yakin ingin menghapus anggota "${namaDecoded}"?\n\nTindakan ini tidak dapat dibatalkan.`)) {
+            return;
+          }
+
+          const formData = new FormData();
+          formData.append('id', id);
+
+          fetch('./members-delete.php', {
+            method: 'POST',
+            body: formData
+          })
+            .then(response => response.json())
+            .then(data => {
+              if (data.success) {
+                showStatusMessage(data.message, 'success');
+                loadMembers();
+              } else {
+                showStatusMessage(data.message, 'danger');
+              }
+            })
+            .catch(error => {
+              console.error('Error:', error);
+              showStatusMessage('Terjadi kesalahan saat menghapus data.', 'danger');
+            });
+        }
+        
+        window.deleteMember = deleteMember;
+
+        // Fungsi untuk load members
+        function loadMembers() {
+          fetch('./members-api.php')
+            .then(response => response.json())
+            .then(data => {
+              const tbody = document.getElementById('membersTableBody');
+              
+              if (!data.success || data.members.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center p-4">Belum ada anggota terdaftar.</td></tr>';
+                return;
+              }
+
+              tbody.innerHTML = data.members.map(member => {
+                const date = new Date(member.created_at);
+                const formattedDate = date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+                
+                // Escape untuk digunakan di attribute
+                const namaEscaped = escapeHtml(member.nama).replace(/'/g, "&#39;").replace(/"/g, "&quot;");
+                const usernameEscaped = escapeHtml(member.username).replace(/'/g, "&#39;").replace(/"/g, "&quot;");
+                
+                return `
+                  <tr>
+                    <td><strong>${escapeHtml(member.nama)}</strong></td>
+                    <td><code>${escapeHtml(member.username)}</code></td>
+                    <td><span class="badge bg-success">${member.role.charAt(0).toUpperCase() + member.role.slice(1)}</span></td>
+                    <td>${formattedDate}</td>
+                    <td>
+                      <div class="d-flex gap-2">
+                        <button 
+                          class="btn btn-sm btn-outline-primary" 
+                          data-edit-id="${member.id}" 
+                          data-edit-nama="${namaEscaped}" 
+                          data-edit-username="${usernameEscaped}"
+                          data-bs-toggle="modal" 
+                          data-bs-target="#modalEdit"
+                          title="Edit anggota">
+                          <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin-right: 4px; vertical-align: middle;">
+                            <path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                          </svg>
+                          Edit
+                        </button>
+                        <button 
+                          class="btn btn-sm btn-outline-danger" 
+                          data-delete-id="${member.id}" 
+                          data-delete-nama="${namaEscaped}"
+                          title="Hapus anggota">
+                          <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin-right: 4px; vertical-align: middle;">
+                            <path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                          </svg>
+                          Hapus
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                `;
+              }).join('');
+              
+              // Attach event listeners setelah render
+              attachEventListeners();
+            })
+            .catch(error => {
+              console.error('Error:', error);
+              document.getElementById('membersTableBody').innerHTML = '<tr><td colspan="5" class="text-center p-4">Gagal memuat data.</td></tr>';
+            });
+        }
+
+        // Fungsi untuk show status message
+        function showStatusMessage(message, type) {
+          const statusEl = document.getElementById('statusMessage');
+          statusEl.textContent = message;
+          statusEl.className = 'alert alert-' + type;
+          statusEl.style.display = 'block';
+          setTimeout(() => {
+            statusEl.style.display = 'none';
+          }, 5000);
+        }
+
+        // Load members saat halaman dimuat
+        loadMembers();
+      })();
+    </script>
+  </body>
+</html>
+
